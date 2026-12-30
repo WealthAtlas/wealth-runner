@@ -49,7 +49,7 @@ JSON in and out, on `http://127.0.0.1:8771`, with `Authorization: Bearer <code>`
 - **A middleman** (the user's choice, 30 December 2026): the page decides what to call and run, and the runner does it. Before, it had a job for Yahoo, for price scripts and for Claude, and took no command from a page.
 - **So it asks for a code.** The origin keeps other websites out, but a program can send any origin, and a price script has the network: without the code it could run anything. It is made at the first start, in a
   file that only the user can read, and pasted into the page once. The price: whoever gets into that page can run programs as the user. It is published by GitHub Pages, so also whoever can publish there.
-- **Wealth Atlas is a guest:** it sends no code. It has the same origin as Stock Baskets (`wealthatlas.github.io/baskets`), so its value scripts could read the code there: accepted for one simple
+- **Wealth Atlas is a guest:** it sends no code. It has the same origin as Stock Baskets (`wealthatlas.github.io/stock-baskets`), so its value scripts could read the code there: accepted for one simple
   address (the user's choice, 30 December 2026).
 - **A program is a job with a number,** because it can take minutes: a reload of the page loses nothing. Results are kept an hour, in memory: after a restart the page asks again.
 - **It runs without a shell, in an empty folder, with few variables:** an API key of the runner's would be billed, and Claude would read the settings of the folder it is in. `env` from the page takes the place of all of them.

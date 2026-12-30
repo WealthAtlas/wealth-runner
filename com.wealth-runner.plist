@@ -4,7 +4,7 @@
 <plist version="1.0">
 <dict>
   <key>Label</key>
-  <string>com.claude-launcher</string>
+  <string>com.wealth-runner</string>
   <key>ProgramArguments</key>
   <array>
     <string>__NODE__</string>

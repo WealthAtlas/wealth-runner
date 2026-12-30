@@ -32,7 +32,7 @@ exec ${quote(shell)} -i -l -c ${quote(command)}
 }
 
 async function openInTerminal(launch) {
-  const file = join(mkdtempSync(join(tmpdir(), 'claude-launcher-')), 'claude.command');
+  const file = join(mkdtempSync(join(tmpdir(), 'wealth-runner-')), 'claude.command');
   writeFileSync(file, terminalScript(launch), { mode: 0o700 });
   await run('/usr/bin/open', ['-a', 'Terminal', file]);
 }

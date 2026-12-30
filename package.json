@@ -1,9 +1,9 @@
 {
-  "name": "claude-launcher",
+  "name": "wealth-runner",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": { "node": ">=25" },
   "scripts": {
     "start": "node server.js",
     "test": "node --test"

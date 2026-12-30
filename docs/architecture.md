@@ -1,59 +1,72 @@
 # Architecture
 
-How a button on a page becomes a Claude Code session. When code and this file differ, the code wins and this file gets fixed.
+What the runner does for each page, and why it is so narrow. When code and this file differ, the code wins and this file gets fixed.
 
 ## The picture
 
 ```mermaid
 flowchart LR
-    WA["Wealth Atlas: Review with Claude"] -->|"task"| launcher
-    SB["Stock Baskets: Discuss with Claude"] -->|"task, basket id"| launcher
-    launcher["launcher.js: may it, and what"] --> settings[("settings.json")]
-    launcher --> terminal["terminal.js"]
-    terminal --> cmux["cmux workspace"]
-    terminal -.->|"when cmux fails"| Terminal
-    cmux --> claude["your command, in the task's repo"]
-    claude -->|"MCP server of that repo"| app["the app's data"]
+    WA["Wealth Atlas"] -->|"open its review, read a unit price"| runner
+    SB["Stock Baskets"] -->|"every job"| runner
+    runner["runner.js: may this page ask this?"] --> open["open.js: Claude Code in a terminal"]
+    runner --> yahoo["yahoo.js: Yahoo"]
+    runner --> script["script.js: Node with the network only"]
+    runner --> ask["ask.js: Claude CLI with web search only"]
+    runner --> store[("store.js: backups, unit prices")]
 ```
 
-The launcher is done once the terminal is open. It never sees the conversation or any of the user's data: the session reads that through the MCP server of
-the repo it starts in.
+## The jobs
 
-## The request
+JSON in and out, on `http://127.0.0.1:8771`. An error is `{"error": "…"}`.
 
-`POST http://127.0.0.1:8771/open` with JSON.
-
-| Field | |
-|---|---|
-| `task` | A name under `tasks` in `settings.json` |
-| `id` | A whole number above 0, only for a prompt with `{id}` in it |
-
-The answer is `{"opened": true}`, or `{"error": "…"}` with one of these:
+| Request | Send | Answer |
+|---|---|---|
+| `POST /open` | `task`, and `id` when its prompt has `{id}` | `{opened}`: the terminal opened. A wrong `command` shows its error there |
+| `POST /yahoo` | `call`: `chart` (`symbol`, `from`, `to` in seconds), `summary` (`symbol`), `search` (`text`) or `screen` (`query`, `offset`, `size`) | What Yahoo said, untouched |
+| `POST /script` | `script`, `from`, `to` as days | `{ok}`: what the script gave, unchecked. Or `{error}` |
+| `POST /ask` | `prompt`, `system`, `schema`, `search`, `model`, `effort` | `{job}` |
+| `GET /ask/<job>` | | `{state}`: `running`; `done` with `answer` and `searches`; `failed` with `error` |
+| `POST /backup` | The backup, any object | `{at}` |
+| `GET /backup` | | `{at, backup}`, the last one of this page. `{at: null}` without one |
+| `POST /unit-price` | `basket`, `price`, `currency`, `as_of` | `{saved}` |
+| `GET /unit-price/<basket>` | | `{price, currency, as_of}` |
 
 | Status | Why |
 |---|---|
-| 400, 413, 415 | Not JSON, too long, sent as something else, or the `id` is missing or wrong |
-| 403 | The page is not in `origins`, or the address asked for is not this machine |
-| 404 | No such task, or another path |
-| 429 | Something was opened in the last 3 seconds |
-| 500 | The settings can't be read, a folder is missing, or no terminal opened: see the log |
-
-`opened` means that the terminal opened, not that Claude started: a wrong `command` shows its error in the terminal.
+| 400, 413, 415 | What was sent is wrong, too long or not JSON |
+| 403 | Not a known page, or the page may not ask for this (`may` in `settings.json`) |
+| 404 | No such job, task, symbol, question or price |
+| 429 | Claude was opened 3 seconds ago, or asked 100 times in the last hour |
+| 502 | Yahoo refused or can't be reached |
+| 500 | A fault: see the log |
 
 ## Decisions
 
-- **The page names a task, never a command, prompt or folder.** Wealth Atlas runs the user's value scripts in its page, and they can send whatever the
-  page can. The worst one can do here is to open a review. For the same reason the command is a file on the Mac and not a setting of a page.
-- **Who may ask is checked by origin.** JSON makes the browser ask first (a preflight), so another website is stopped before its request is sent.
-  This keeps web pages out. A program that runs on the Mac can send any origin, but could start Claude by itself anyway.
-- **The command runs in the user's interactive shell,** so that aliases such as `claude-sahaj` work. The prompt is put in single quotes, which sh, zsh and
-  fish read the same, and a prompt with a quote, a backslash or a line break is refused.
-- **A service of its own,** not a part of Stock Baskets: neither app needs the other. It is not a `claude-cli://` link either, because that link starts
-  plain `claude` and has no way to choose another command or account.
-- **Settings are read at each request.** A change needs no restart.
+- **A page is known by its origin.** JSON makes the browser ask first (a preflight), so another website is stopped before its request is sent. A program on the Mac can
+  send any origin, but could do all of this by itself anyway.
+- **Each page has its own jobs.** Wealth Atlas runs the user's value scripts in its page, and they can send whatever the page can. So it may open its review and read a price, no more.
+  Stock Baskets runs no script in its page, so its questions to Claude can be sent whole.
+- **A task, never a command, prompt or folder** for a terminal, where Claude has all its tools. For the same reason the command is a file on the Mac and not a setting of a page.
+- **A price script may use the network,** so it can reach this service and pretend to be Stock Baskets. Its worst is a question to Claude, a junk backup or a wrong unit price. The
+  limits below are for that.
+- **Yahoo's answers are passed on as they are.** What the figures mean, and where Yahoo is wrong, is the page's to know. Only this service knows the addresses. The session (a cookie
+  and a token) is shared and made again when it runs out.
+- **A question is a job with a number,** because a check takes minutes: a reload of the page loses nothing. Answers are kept an hour, in memory: after a restart the page asks again.
+- **A backup has the page's name, given by the runner.** It is written whole or not at all. The latest 10 are kept, and the last of each of 30 days, so a day of many changes doesn't push out the older ones.
+- **A unit price is kept after its page is closed,** with its day, so that Wealth Atlas can always read it.
+- **The terminal runs the user's interactive shell,** so that aliases work. The prompt is put in single quotes, which sh, zsh and fish read the same, and one with a quote, a backslash or
+  a line break is refused. Questions are run without a shell.
+- **Not a `claude-cli://` link:** that starts plain `claude` and has no way to choose another command or account.
 - **cmux has to accept commands from outside:** its automation setting, not "cmuxOnly". Checked from launchd on 30 December 2026.
 
 ## Limits
+
+| | |
+|---|---|
+| Questions to Claude | 8 at once, 100 an hour, 5 minutes and 10 turns each |
+| A price script | 2 minutes |
+| A call to Yahoo | 20 seconds |
+| A backup | 100 MB |
 
 - Only on the Mac that the page is open on.
 - Two sessions in `wealth-atlas` can't share the app's data: its MCP server holds one port, so a review opened while another session runs there can't read it.

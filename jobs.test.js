@@ -54,7 +54,7 @@ test('a session that ran out is made again, once', async () => {
   await assert.rejects(always.yahoo({ call: 'summary', symbol: 'AAPL' }), { status: 502 });
 });
 
-test('nothing but the four calls, and no address from the page', async () => {
+test('nothing but the five calls, and no address from the page', async () => {
   const { yahoo, urls } = fakeYahoo();
   const bad = [
     { call: 'get', url: 'https://example.com' },
@@ -64,6 +64,8 @@ test('nothing but the four calls, and no address from the page', async () => {
     { call: 'chart', symbol: 'AAPL', from: '1&x', to: 2 },
     { call: 'screen', query: {}, offset: 0, size: 5000 },
     { call: 'search', text: ' ' },
+    { call: 'quote', symbols: ['AAPL', 'A,B&x=1'] },
+    { call: 'quote', symbols: Array(101).fill('AAPL') },
   ];
   for (const x of bad) await assert.rejects(yahoo(x), { status: 400 }, JSON.stringify(x));
   assert.equal(urls.length, 0);

@@ -1,4 +1,4 @@
-// Yahoo Finance, as it answers: the page reads the figures. Not an official API. Four addresses and no other: this is not a proxy.
+// Yahoo Finance, as it answers: the page reads the figures. Not an official API. Five addresses and no other: this is not a proxy.
 import { Refused } from './errors.js';
 
 const HOST = 'https://query1.finance.yahoo.com';
@@ -33,6 +33,12 @@ const CALLS = {
     query: { modules: MODULES.join(',') },
     crumb: true,
   }),
+  /** What `summary` lacks or has in pence: the next results, the price to book of London. Many at once. */
+  quote(x) {
+    if (!Array.isArray(x.symbols) || !x.symbols.length || x.symbols.length > 100) throw new Refused(400, 'Send 1 to 100 symbols');
+    x.symbols.forEach(symbol => symbolOf({ symbol }));
+    return { path: '/v7/finance/quote', query: { symbols: x.symbols.join(','), formatted: 'false' }, crumb: true };
+  },
   /** Stocks by name, symbol or ISIN. */
   search(x) {
     if (typeof x.text !== 'string' || !x.text.trim() || x.text.length > 100) throw new Refused(400, 'Nothing to search');

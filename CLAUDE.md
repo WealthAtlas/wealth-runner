@@ -12,7 +12,7 @@ WEALTH_RUNNER_PORT=8799 WEALTH_RUNNER_HOME=<empty folder> npm start     # beside
 |---|---|
 | `runner.js` | The web server: which page asks, what it may ask, which job answers |
 | `open.js`, `terminal.js` | Claude Code in cmux or Terminal, on a named task |
-| `yahoo.js` | The four calls to Yahoo, and its session |
+| `yahoo.js` | The five calls to Yahoo, and its session |
 | `script.js`, `script-child.mjs` | A price script in its own locked-down Node |
 | `ask.js` | Questions to the Claude CLI, 8 at once |
 | `store.js` | Backups and unit prices on disk |

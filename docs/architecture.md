@@ -23,7 +23,7 @@ JSON in and out, on `http://127.0.0.1:8771`. An error is `{"error": "…"}`.
 | Request | Send | Answer |
 |---|---|---|
 | `POST /open` | `task`, and `id` when its prompt has `{id}` | `{opened}`: the terminal opened. A wrong `command` shows its error there |
-| `POST /yahoo` | `call`: `chart` (`symbol`, `from`, `to` in seconds), `summary` (`symbol`), `search` (`text`) or `screen` (`query`, `offset`, `size`) | What Yahoo said, untouched |
+| `POST /yahoo` | `call`: `chart` (`symbol`, `from`, `to` in seconds), `summary` (`symbol`), `quote` (`symbols`, up to 100), `search` (`text`) or `screen` (`query`, `offset`, `size`) | What Yahoo said, untouched |
 | `POST /script` | `script`, `from`, `to` as days | `{ok}`: what the script gave, unchecked. Or `{error}` |
 | `POST /ask` | `prompt`, `system`, `schema`, `search`, `model`, `effort` | `{job}` |
 | `GET /ask/<job>` | | `{state}`: `running`; `done` with `answer` and `searches`; `failed` with `error` |

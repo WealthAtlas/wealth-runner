@@ -49,6 +49,6 @@ test('nothing outside the folder, and nothing for another name', async () => {
   for (const path of ['/../secret', '/%2e%2e/secret', '/..%2fsecret', '/../dist2/secret', '/link', '//secret', '/%00', '/%'])
     assert.doesNotMatch((await ask(path)).text, /secret/, path);
   assert.equal((await ask('/', { host: 'evil.example' })).status, 403);
-  assert.equal((await ask('/', { host: 'localhost:8772' })).status, 403);
+  assert.equal((await ask('/', { host: 'localhost:8770' })).status, 403);
   assert.equal((await ask('/', { method: 'POST' })).status, 405);
 });

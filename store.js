@@ -1,4 +1,4 @@
-// What the runner keeps on disk for the pages: backups, and the last unit price of each basket.
+// Keeps what a page saves, on the disk.
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Refused } from './errors.js';
@@ -25,9 +25,12 @@ export function tooOld(names) {
   });
 }
 
-/** One folder for each page. The page decides when; the runner decides where and how many. */
-export function createBackup(home, now = () => new Date()) {
-  const folderOf = page => join(home, 'backups', page);
+/** One folder for each name, such as `backup` or `unit-price/2`. Every save is a new file, so a wrong one takes nothing away. */
+export function createStore(home, now = () => new Date()) {
+  const folderOf = name => {
+    if (!/^[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(name)) throw new Refused(400, 'A name is of a-z, 0-9 and -, with one / at most');
+    return join(home, 'backups', name);
+  };
   const namesIn = folder => {
     try {
       return readdirSync(folder).filter(name => name.endsWith('.json'));
@@ -37,51 +40,19 @@ export function createBackup(home, now = () => new Date()) {
     }
   };
   return {
-    save(page, body) {
-      if (!Object.keys(body).length) throw new Refused(400, 'An empty backup is not kept');
-      const folder = folderOf(page);
+    save(name, value) {
+      const folder = folderOf(name);
       const at = now().toISOString();
-      write(folder, `${at.replaceAll(':', '-')}.json`, JSON.stringify(body));
-      for (const name of tooOld(namesIn(folder))) rmSync(join(folder, name));
+      write(folder, `${at.replaceAll(':', '-')}.json`, JSON.stringify(value));
+      for (const old of tooOld(namesIn(folder))) rmSync(join(folder, old));
       return { at };
     },
-    /** The last one, or `{at: null}`. */
-    last(page) {
-      const name = namesIn(folderOf(page)).sort().at(-1);
-      if (!name) return { at: null };
-      const at = name.slice(0, -5).replace(/T(\d\d)-(\d\d)-/, 'T$1:$2:');
-      return { at, backup: JSON.parse(readFileSync(join(folderOf(page), name), 'utf8')) };
-    },
-  };
-}
-
-/** For Wealth Atlas, also when Stock Baskets is closed: so each price has its day. */
-export function createUnitPrice(home) {
-  const read = () => {
-    try {
-      return JSON.parse(readFileSync(join(home, 'unit-prices.json'), 'utf8'));
-    } catch (error) {
-      if (error.code === 'ENOENT') return {};
-      throw error;
-    }
-  };
-  return {
-    save({ basket, price, currency, as_of }) {
-      const right =
-        Number.isSafeInteger(basket) &&
-        basket > 0 &&
-        Number.isFinite(price) &&
-        price > 0 &&
-        /^[A-Z]{3}$/.test(currency) &&
-        /^\d{4}-\d{2}-\d{2}$/.test(as_of);
-      if (!right) throw new Refused(400, 'Send basket, price, currency and as_of');
-      write(home, 'unit-prices.json', JSON.stringify({ ...read(), [basket]: { price, currency, as_of } }));
-      return { saved: true };
-    },
-    read(basket) {
-      const all = read();
-      if (!Object.hasOwn(all, basket)) throw new Refused(404, 'There is no price of this basket');
-      return all[basket];
+    last(name) {
+      const folder = folderOf(name);
+      const file = namesIn(folder).sort().at(-1);
+      if (!file) throw new Refused(404, `Nothing is saved as ${name}`);
+      const at = file.slice(0, -5).replace(/T(\d\d)-(\d\d)-/, 'T$1:$2:');
+      return { at, value: JSON.parse(readFileSync(join(folder, file), 'utf8')) };
     },
   };
 }

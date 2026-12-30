@@ -13,6 +13,7 @@ flowchart LR
     runner --> script["script.js: Node with the network only"]
     runner --> ask["ask.js: Claude CLI with web search only"]
     runner --> store[("store.js: backups, unit prices")]
+    pages["pages.js: built pages"] --> SB
 ```
 
 ## The jobs
@@ -39,6 +40,9 @@ JSON in and out, on `http://127.0.0.1:8771`. An error is `{"error": "…"}`.
 | 429 | Claude was opened 3 seconds ago, or asked 100 times in the last hour |
 | 502 | Yahoo refused or can't be reached |
 | 500 | A fault: see the log |
+
+**The pages** in `serve` of the settings are on their own ports, so that each app has its own address and with it its own data in the browser. Only `GET`, only files in that folder, only under
+`127.0.0.1`: under another name the browser would keep the data apart, or another website could get in. An address that is no file gets the first page, as the app knows its own addresses.
 
 ## Decisions
 

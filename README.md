@@ -2,7 +2,7 @@
 
 A small service on the Mac for the WealthAtlas pages. It does what a page in a browser can't: read Yahoo, run a price script safely, ask Claude,
 write a backup to disk, and open Claude Code in a terminal ("Review with Claude" in Wealth Atlas, "Discuss with Claude" in Stock Baskets).
-It listens on `http://127.0.0.1:8771`, for those pages only.
+It listens on `http://127.0.0.1:8771`, for those pages only. It also serves the pages of an app that has no server of its own.
 
 ## Install
 
@@ -18,12 +18,13 @@ reach this computer: allow it.
 
 ## Settings
 
-`settings.json`. A change counts from the next request, no restart.
+`settings.json`. A change counts from the next request; only `serve` needs `./install.sh` again.
 
 - `command`: what runs Claude, such as `claude-personal --provider anthropic` or `claude-sahaj`. It has to be a program on disk: an alias works for opening a
   terminal, but not for the questions that a page asks.
 - `tasks`: the folder and prompt behind each button. `{id}` is a number from the page.
 - `pages`: for each page its addresses, and what it may ask for.
+- `serve`: for each port the folder with the built pages. Build them in their own repo first.
 
 ## Where things are
 

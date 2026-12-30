@@ -4,13 +4,14 @@
     "wealth-review": { "folder": "wealth-atlas", "prompt": "/wealth-review" },
     "basket-review": { "folder": "stock-baskets", "prompt": "/basket-review basket {id}" }
   },
+  "serve": { "8772": "stock-baskets/web/dist-standalone" },
   "pages": {
     "wealth-atlas": {
       "origins": ["https://wealthatlas.github.io", "http://localhost:3000"],
       "may": ["open wealth-review", "read unit-price"]
     },
     "stock-baskets": {
-      "origins": ["http://127.0.0.1:8770", "http://localhost:8770", "http://localhost:5173"],
+      "origins": ["http://127.0.0.1:8770", "http://127.0.0.1:8772", "http://localhost:8770", "http://localhost:5173"],
       "may": ["open basket-review", "yahoo", "script", "ask", "backup", "read unit-price", "write unit-price"]
     }
   }

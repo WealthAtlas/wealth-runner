@@ -16,6 +16,7 @@ WEALTH_RUNNER_PORT=8799 WEALTH_RUNNER_HOME=<empty folder> npm start     # beside
 | `script.js`, `script-child.mjs` | A price script in its own locked-down Node |
 | `ask.js` | Questions to the Claude CLI, 8 at once |
 | `store.js` | Backups and unit prices on disk |
+| `pages.js` | The built pages of an app without a server, each folder on its own port |
 | `process.js`, `errors.js` | Running a program; an error that is told to the page |
 | `server.js`, `install.sh` | Puts them together on `127.0.0.1:8771`; the launchd service |
 
@@ -25,6 +26,6 @@ WEALTH_RUNNER_PORT=8799 WEALTH_RUNNER_HOME=<empty folder> npm start     # beside
 - **Only known origins, and only JSON.** Never `*`, and never answer a request without an origin.
 - **Claude gets web search or nothing.** Never another tool, a setting source or an MCP server.
 - **Never log what a page sends or gets,** only that it failed: it can hold holdings.
-- Pages that call it: `wealth-atlas/src/features/plan/openReview.ts`, `stock-baskets/web/src/api.ts` (`discuss`). The other jobs are for `stock-baskets/docs/no-backend.md`, not used yet.
+- Pages that call it: `wealth-atlas/src/features/plan/openReview.ts`, `stock-baskets/web/src/api.ts` (`discuss`) and `stock-baskets/web/src/local/net.ts`. `/ask` and `/unit-price` are for `stock-baskets/docs/no-backend.md`, not used yet.
   Prompts name skills in those repos.
 - With `--allowedTools` or a permission mode in `command`, a click would start a session that can write without asking. Leave that to the user.

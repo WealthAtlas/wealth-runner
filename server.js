@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createAsk } from './ask.js';
 import { createOpen } from './open.js';
+import { createPages } from './pages.js';
 import { createRunner } from './runner.js';
 import { runScript } from './script.js';
 import { createBackup, createUnitPrice } from './store.js';
@@ -23,8 +24,9 @@ const open = createOpen({
     return openTerminal({ ...launch, folder });
   },
 });
+const readSettings = () => JSON.parse(readFileSync(file, 'utf8'));
 const server = createRunner({
-  readSettings: () => JSON.parse(readFileSync(file, 'utf8')),
+  readSettings,
   jobs: {
     open,
     yahoo: createYahoo(),
@@ -35,3 +37,10 @@ const server = createRunner({
   },
 });
 server.listen(port, '127.0.0.1', () => console.log(`Wealth runner on http://127.0.0.1:${port}`));
+
+// a new address needs a restart: ./install.sh
+for (const [at, folder] of Object.entries(process.env.WEALTH_RUNNER_PORT ? {} : (readSettings().serve ?? {}))) {
+  createPages(join(workspace, folder))
+    .on('error', error => console.error(`Port ${at} is not free: ${error.message}`))
+    .listen(Number(at), '127.0.0.1', () => console.log(`${folder} on http://127.0.0.1:${at}`));
+}

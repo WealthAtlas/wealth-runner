@@ -26,6 +26,6 @@ WEALTH_RUNNER_PORT=8799 WEALTH_RUNNER_HOME=<empty folder> npm start     # beside
 - **Only known origins, and only JSON.** Never `*`, and never answer a request without an origin.
 - **Claude gets web search or nothing.** Never another tool, a setting source or an MCP server.
 - **Never log what a page sends or gets,** only that it failed: it can hold holdings.
-- Pages that call it: `wealth-atlas/src/features/plan/openReview.ts`, `stock-baskets/web/src/api.ts` (`discuss`) and `stock-baskets/web/src/local/net.ts`. `/ask` and `/unit-price` are for `stock-baskets/docs/no-backend.md`, not used yet.
+- Pages that call it: `wealth-atlas/src/features/plan/openReview.ts`, `stock-baskets/web/src/api.ts` (`discuss`) and `stock-baskets/web/src/local/net.ts`. Wealth Atlas reads `/unit-price` from an asset's value script, which the user keeps in the app.
   Prompts name skills in those repos.
 - With `--allowedTools` or a permission mode in `command`, a click would start a session that can write without asking. Leave that to the user.

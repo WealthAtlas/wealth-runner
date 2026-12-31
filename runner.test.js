@@ -60,8 +60,8 @@ test('without the right code its address counts for nothing', async () => {
   assert.deepEqual([asked, opened], [[], []]);
 });
 
-test('a guest may open its review and read a unit price: nothing else, with the code too', async () => {
-  for (const [origin, code] of [[GUEST, null], [GUEST, CODE], [WEALTH, null]]) {
+test('a guest may open its review and read a unit price: nothing else', async () => {
+  for (const [origin, code] of [[GUEST, null], [WEALTH, null]]) {
     asked = [];
     opened = [];
     clock += 60_000;
@@ -77,7 +77,10 @@ test('a guest may open its review and read a unit price: nothing else, with the 
   }
 });
 
-test('Stock Baskets, at the address of Wealth Atlas, gets everything with the code and nothing with a wrong one', async () => {
+test('at an address that guests use too, the code gives everything and a wrong one nothing', async () => {
+  assert.equal((await post('/run', { x: 1 }, { origin: GUEST })).status, 200);
+  assert.equal((await get('/check', { origin: GUEST, code: 'wrong' })).status, 401);
+  asked = [];
   const origin = WEALTH;
   assert.equal((await post('/run', { x: 1 }, { origin })).status, 200);
   assert.equal((await get('/store/stock-baskets', { origin })).status, 200);

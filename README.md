@@ -13,7 +13,7 @@ Needs Node 25 or later, and this repo cloned next to the others.
 ./install.sh --remove
 ```
 
-A page that may use it needs the code, once in each browser: `pbcopy < ~/Library/Application\ Support/wealth-runner/code`, then paste it in the page's settings (Wealth Atlas: **Settings → Claude**).
+A page that may use it needs the code, once in each browser: `pbcopy < ~/Library/Application\ Support/wealth-runner/code`, then paste it in the page under **Settings → Runner**.
 **Who has the code can run anything as you.** For a new one, delete the file and run `./install.sh` again.
 
 A terminal opens in a new cmux workspace, or as a Terminal window when cmux isn't running. On the deployed Wealth Atlas, Chrome may ask once to let the site
@@ -40,6 +40,6 @@ reach this computer: allow it.
 - "The runner on this Mac is not reachable": run `./install.sh`, and in Chrome allow the site to reach this computer.
 - "The code of the runner is missing or wrong": paste it again.
 - The terminal opens with an error: the command is wrong. Try it in a terminal.
-- Claude can't reach Wealth Atlas: keep its tab open, switch on **Settings → Claude**, and close other sessions in `wealth-atlas`.
+- Claude can't reach Wealth Atlas: keep its tab open, turn on Claude Code in **Settings → Claude**, and close other sessions in `wealth-atlas`.
 
 How it works: [docs/architecture.md](docs/architecture.md).

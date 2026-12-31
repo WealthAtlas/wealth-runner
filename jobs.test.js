@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { setImmediate as turn } from 'node:timers/promises';
+import { createCache } from './cache.js';
 import { call } from './fetch.js';
 import { createPrograms, runProgram } from './programs.js';
 import { createStore, tooOld } from './store.js';
@@ -34,6 +35,63 @@ test('an address gives its status, headers and text, also when it refuses', asyn
   assert.deepEqual(seen, [['https://a.example/x', 'POST', { cookie: 'C=3' }, '{}']]);
   for (const url of ['file:///etc/hosts', '/x', 5]) await assert.rejects(call({ url }, get), { status: 400 });
   await assert.rejects(call({ url: 'https://a.example' }, () => Promise.reject(new Error('down'))), /a\.example can't be reached: down/);
+});
+
+/** A source that counts its calls and says the number, and a clock. */
+function source(more) {
+  const it = { calls: 0, time: 0, status: 200 };
+  const get = async () => ({ status: it.status, headers: [], text: String(++it.calls) });
+  const ask = createCache(get, { now: () => it.time, ...more });
+  it.ask = async (key, ttl = 60, refresh) => (await ask({ url: 'https://a.example', cache: { key, ttl, refresh } })).text;
+  it.plain = async () => (await ask({ url: 'https://a.example' })).text;
+  return it;
+}
+
+test('an answer is kept under its key, as long as both who saved it and who asks allow', async () => {
+  const it = source();
+  assert.deepEqual([await it.ask('a'), await it.ask('a'), await it.ask('b')], ['1', '1', '2']);
+  assert.equal(await it.plain(), '3');
+  it.time = 30_000;
+  assert.equal(await it.ask('a', 20), '4'); // too old for this one
+  it.time = 89_999;
+  assert.equal(await it.ask('a', 1000), '5'); // it was good for 20 seconds
+  assert.equal(await it.ask('b', 1000), '6');
+});
+
+test('a refresh calls again and takes the place of what was kept', async () => {
+  const it = source();
+  await it.ask('a');
+  assert.deepEqual([await it.ask('a', 60, true), await it.ask('a')], ['2', '2']);
+});
+
+test('a refusal is not kept, and does not push out a good answer', async () => {
+  const it = source();
+  it.status = 429;
+  assert.deepEqual([await it.ask('a'), await it.ask('a')], ['1', '2']);
+  it.status = 200;
+  await it.ask('a');
+  it.status = 429;
+  assert.deepEqual([await it.ask('a', 60, true), await it.ask('a')], ['4', '3']);
+});
+
+test('the same question at once is one call, and a late answer does not undo a refresh', async () => {
+  const it = source();
+  assert.deepEqual(await Promise.all([it.ask('a'), it.ask('a')]), ['1', '1']);
+  const waiting = [];
+  const ask = createCache(() => new Promise(done => waiting.push(text => done({ status: 200, headers: [], text }))));
+  const [slow, fresh] = [false, true].map(refresh => ask({ cache: { key: 'a', ttl: 60, refresh } }));
+  waiting[1]('new');
+  await fresh;
+  waiting[0]('old');
+  await slow;
+  assert.equal((await ask({ cache: { key: 'a', ttl: 60 } })).text, 'new');
+});
+
+test('the oldest goes when there is too much, and a wrong cache is refused', async () => {
+  const it = source({ most: 2 });
+  for (const key of ['a', 'b', 'c']) await it.ask(key);
+  assert.deepEqual([await it.ask('b'), await it.ask('c'), await it.ask('a')], ['2', '3', '4']);
+  for (const [key, ttl] of [['', 1], [5, 1], ['a', 0], ['a', '9']]) await assert.rejects(it.ask(key, ttl), { status: 400 });
 });
 
 // --- programs

@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createCache } from './cache.js';
 import { Refused } from './errors.js';
 import { call } from './fetch.js';
 import { createOpen } from './open.js';
@@ -39,7 +40,7 @@ const readSettings = () => JSON.parse(readFileSync(file, 'utf8'));
 const server = createRunner({
   readSettings,
   code: readCode(),
-  jobs: { programs: createPrograms(), call: body => call(body), open, store: createStore(home) },
+  jobs: { programs: createPrograms(), call: createCache(body => call(body)), open, store: createStore(home) },
 });
 server.listen(port, '127.0.0.1', () => console.log(`Wealth runner on http://127.0.0.1:${port}`));
 

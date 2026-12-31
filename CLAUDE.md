@@ -12,7 +12,7 @@ WEALTH_RUNNER_PORT=8799 WEALTH_RUNNER_HOME=<empty folder> npm start     # beside
 |---|---|
 | `runner.js` | The web server: who asks, whether they may, which job answers |
 | `programs.js`, `process.js` | Runs a program and keeps what it said |
-| `fetch.js` | Calls an address |
+| `fetch.js`, `cache.js` | Calls an address; keeps the answer when the page asks for it |
 | `open.js`, `terminal.js` | A command in cmux or Terminal |
 | `store.js` | What pages save, on disk |
 | `pages.js` | The built pages of an app without a server, each folder on its own port |

@@ -24,11 +24,14 @@ JSON in and out, on `http://127.0.0.1:8771`, with `Authorization: Bearer <code>`
 |---|---|---|
 | `POST /run` | `program` (a name or a whole path), `args`, `input`, `timeout` in ms, `env` | `{job}` |
 | `GET /run/<job>` | | `{state}`: `running`; `done` with `code`, `stdout`, `stderr`, `stopped` (`time`, `size` or empty); `failed` with `error`: it did not start |
-| `POST /fetch` | `url`, `method`, `headers`, `body` as text, `redirect` | `{status, headers, text}`, of a refusal too. `headers` is a list of pairs |
+| `POST /fetch` | `url`, `method`, `headers`, `body` as text, `redirect`, `cache` | `{status, headers, text}`, of a refusal too. `headers` is a list of pairs |
 | `POST /open` | `title`, `folder` (from the folder of the repos, or whole), `command` | `{opened}`: the terminal opened. A wrong command shows its error there |
 | `POST /store/<name>` | Any object | `{at}` |
 | `GET /store/<name>` | | `{at, value}`, the last one |
 | `GET /check` | | `{ok}`: the code is right |
+
+**`cache`** is `{key, ttl, refresh}`. An answer that is kept under `key` and is younger than `ttl` seconds comes back without a call; `refresh: true` calls anyway, and the new answer takes its place.
+Without `cache` every request is a call.
 
 **A guest** sends no code. It has `GET /store/<name>` for the names that start as in `read`, and nothing else.
 
@@ -53,6 +56,9 @@ JSON in and out, on `http://127.0.0.1:8771`, with `Authorization: Bearer <code>`
 - **Wealth Atlas has the code too** (the user's choice, 31 December 2026), so that it decides what is run, as Stock Baskets does. In a browser that has it, its value scripts run here in a locked Node and not in
   the page, where they could read the code. In a browser where only Stock Baskets has it they still can, as both apps share an origin.
 - **A program is a job with a number,** because it can take minutes: a reload of the page loses nothing. Results are kept an hour, in memory: after a restart the page asks again.
+- **The page says what is kept and for how long** (the user's choice, 31 December 2026), to spare the sources and their rate limits: only the page knows what goes stale. It also names it, as an address can
+  hold a session or the time of now. The key has to hold all that changes the answer. Both apps share the keys, so a key starts with its source.
+- **Only a good answer is kept** (2xx), in memory: a refusal is asked again. The same key asked twice at once is one call.
 - **It runs without a shell, in an empty folder, with few variables:** an API key of the runner's would be billed, and Claude would read the settings of the folder it is in. `env` from the page takes the place of all of them.
 - **What is saved is written whole or not at all,** as a new file. The latest 10 of a name are kept, and the last of each of 30 days, so a day of many changes doesn't push out the older ones.
 - **It can be read after its page is closed,** such as a unit price by Wealth Atlas.
@@ -66,6 +72,7 @@ JSON in and out, on `http://127.0.0.1:8771`, with `Authorization: Bearer <code>`
 |---|---|
 | Programs | 8 at once of the same one, the rest wait; 10 minutes each, 20 million characters of answer |
 | An address | 20 seconds |
+| Kept answers | 100 million characters, then the oldest goes; none after a restart |
 | Saved | 100 MB each; anything else sent, 1 MB |
 
 - Only on the Mac that the page is open on.

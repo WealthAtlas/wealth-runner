@@ -3,9 +3,6 @@
   "origins": ["https://wealthatlas.github.io", "http://127.0.0.1:8770", "http://localhost:8770", "http://localhost:5173", "http://localhost:3000"],
   "guests": {
     "origins": ["https://wealthatlas.github.io", "http://localhost:3000"],
-    "read": ["unit-price/"],
-    "open": {
-      "wealth-review": { "folder": "wealth-atlas", "command": "claude-personal --provider anthropic '/wealth-review'" }
-    }
+    "read": ["unit-price/"]
   }
 }

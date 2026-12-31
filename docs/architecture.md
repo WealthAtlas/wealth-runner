@@ -30,7 +30,7 @@ JSON in and out, on `http://127.0.0.1:8771`, with `Authorization: Bearer <code>`
 | `GET /store/<name>` | | `{at, value}`, the last one |
 | `GET /check` | | `{ok}`: the code is right |
 
-**A guest** sends no code. It has `GET /store/<name>` for the names that start as in `read`, and `POST /open` with a `task`, the name of a command in `open`.
+**A guest** sends no code. It has `GET /store/<name>` for the names that start as in `read`, and nothing else.
 
 | Status | Why |
 |---|---|
@@ -52,7 +52,6 @@ JSON in and out, on `http://127.0.0.1:8771`, with `Authorization: Bearer <code>`
   file that only the user can read, and pasted into the page once. The price: whoever gets into that page can run programs as the user. It is published by GitHub Pages, so also whoever can publish there.
 - **Wealth Atlas has the code too** (the user's choice, 31 December 2026), so that it decides what is run, as Stock Baskets does. In a browser that has it, its value scripts run here in a locked Node and not in
   the page, where they could read the code. In a browser where only Stock Baskets has it they still can, as both apps share an origin.
-- **The guest's `open` stays only until the Wealth Atlas that sends its own command is published:** the page before it names the task `wealth-review`. Then it goes, from `guestRoutes`, the settings and the tests.
 - **A program is a job with a number,** because it can take minutes: a reload of the page loses nothing. Results are kept an hour, in memory: after a restart the page asks again.
 - **It runs without a shell, in an empty folder, with few variables:** an API key of the runner's would be billed, and Claude would read the settings of the folder it is in. `env` from the page takes the place of all of them.
 - **What is saved is written whole or not at all,** as a new file. The latest 10 of a name are kept, and the last of each of 30 days, so a day of many changes doesn't push out the older ones.

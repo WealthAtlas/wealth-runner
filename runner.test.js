@@ -60,20 +60,16 @@ test('without the right code its address counts for nothing', async () => {
   assert.deepEqual([asked, opened], [[], []]);
 });
 
-test('a guest may open its review and read a unit price: nothing else', async () => {
+test('a guest may read a unit price: nothing else', async () => {
   for (const [origin, code] of [[GUEST, null], [WEALTH, null]]) {
     asked = [];
     opened = [];
     clock += 60_000;
     assert.equal((await get('/store/unit-price/2', { origin, code })).status, 200);
-    assert.equal((await post('/open', { task: 'wealth-review', command: 'ls', folder: '/' }, { origin, code })).status, 200);
-    assert.deepEqual([asked, opened], [[['last', 'unit-price/2']], [{ title: 'wealth-review', ...settings.guests.open['wealth-review'] }]]);
-    clock += 60_000;
-    for (const body of [launch, { task: 'other' }, { task: 'constructor' }]) assert.equal((await post('/open', body, { origin, code })).status, 403);
-    for (const path of ['/run', '/fetch', '/store/unit-price/2']) assert.equal((await post(path, {}, { origin, code })).status, 404, path);
+    for (const path of ['/run', '/fetch', '/open', '/store/unit-price/2']) assert.equal((await post(path, {}, { origin, code })).status, 404, path);
     for (const path of ['/run/1', '/check']) assert.equal((await get(path, { origin, code })).status, 404, path);
     assert.equal((await get('/store/stock-baskets', { origin, code })).status, 403);
-    assert.deepEqual([asked.length, opened.length], [1, 1]);
+    assert.deepEqual([asked, opened], [[['last', 'unit-price/2']], []]);
   }
 });
 

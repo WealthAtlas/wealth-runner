@@ -16,18 +16,12 @@ export const routes = ({ programs, call, open, store }) => ({
   'GET /store': { run: (_, rest) => store.last(rest) },
 });
 
-/** What a page without the code can do: read some of what is saved, and open what is written in the settings. */
-export const guestRoutes = ({ open, store }, guests) => ({
+/** What a page without the code can do: read some of what is saved. */
+export const guestRoutes = ({ store }, guests) => ({
   'GET /store': {
     run(_, rest) {
       if (!guests.read.some(start => rest.startsWith(start))) throw new Refused(403, 'This page may not read that');
       return store.last(rest);
-    },
-  },
-  'POST /open': {
-    run({ task }) {
-      if (typeof task !== 'string' || !Object.hasOwn(guests.open, task)) throw new Refused(403, 'This page may not open that');
-      return open({ title: task, ...guests.open[task] });
     },
   },
 });

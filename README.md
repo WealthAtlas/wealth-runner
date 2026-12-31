@@ -25,7 +25,7 @@ reach this computer: allow it.
 
 - `serve`: for each port the folder with the built pages. Build them in their own repo first.
 - `origins`: the addresses of the pages that may do everything, with the code.
-- `guests`: the addresses of pages that send no code (one can be in `origins` too), what they may read of what is saved, and the commands that they may open by name.
+- `guests`: the addresses of pages that send no code (one can be in `origins` too), and what they may read of what is saved.
 
 ## Where things are
 
